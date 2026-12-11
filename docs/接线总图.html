@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工控采集节点 · 整机接线总图</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 24px 64px;
+    background: #FAFAF8; color: #2C2C2A;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 14px; line-height: 1.65;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.2px; }
+  .sub { margin: 0 0 28px; color: #5F5E5A; font-size: 13.5px; }
+  h2 {
+    font-size: 16px; font-weight: 600; margin: 36px 0 12px;
+    padding-bottom: 7px; border-bottom: 1px solid #E8E6DE;
+  }
+  .card {
+    background: #fff; border: 1px solid #E8E6DE; border-radius: 12px;
+    padding: 18px 16px 10px; margin-bottom: 8px;
+  }
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12.5px; color: #5F5E5A; padding: 0 4px 8px; }
+  .legend i { display: inline-block; width: 22px; height: 2px; margin-right: 6px; vertical-align: middle; border-radius: 1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; margin-bottom: 8px; }
+  th {
+    text-align: left; font-weight: 500; background: #F4F2EC; color: #444441;
+    padding: 9px 11px; border: 1px solid #E8E6DE; font-size: 12.5px;
+  }
+  td { padding: 9px 11px; border: 1px solid #E8E6DE; vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: #F1EFE8; padding: 1px 5px; border-radius: 3px;
+    font-size: 12.5px; color: #0C447C;
+  }
+  .warn {
+    border-left: 3px solid #D85A30; background: #FAECE7;
+    padding: 11px 15px; margin: 14px 0; font-size: 13px; border-radius: 0 6px 6px 0;
+  }
+  .warn strong { color: #993C1D; }
+  .ok { color: #0F6E56; font-weight: 500; }
+  .bad { color: #A32D2D; font-weight: 500; }
+  ol, ul { padding-left: 22px; margin: 10px 0; }
+  li { margin: 5px 0; }
+  .foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid #E8E6DE; color: #888780; font-size: 12.5px; }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .card { border: 1px solid #ccc; break-inside: avoid; }
+    h2 { break-after: avoid; }
+    table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>整机接线总图</h1>
+  <p class="sub">STM32F103C8T6 + SP3485 + USB 转 485 + 4-20mA / DI / DO &nbsp;|&nbsp; 照着图插线，再按第 4 节量电压</p>
+
+  <div class="card">
+    <div class="legend">
+      <span><i style="background:#5F5E5A"></i>USB / 地线</span>
+      <span><i style="background:#0F6E56"></i>RS485 差分（A/B）</span>
+      <span><i style="background:#185FA5"></i>TTL / GPIO</span>
+      <span><i style="background:#BA7517"></i>电源</span>
+    </div>
+
+    <svg viewBox="0 0 1020 650" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="height:auto">
+      <title>工控采集节点整机接线总图</title>
+      <desc>电脑经 USB 转 485 接到 SP3485，再经 PA9、PA10、PB0、3.3V、GND 接到 STM32；PA0 接 4-20mA 采样电阻，PB12 接 DI 按键，PB1 接继电器 IN</desc>
+      <defs>
+        <marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="mt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#0F6E56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <g font-family="-apple-system, Segoe UI, Microsoft YaHei, sans-serif">
+        <rect x="25" y="95" width="110" height="75" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.6"/>
+        <text x="80" y="124" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#2C2C2A">电脑</text>
+        <text x="80" y="147" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#5F5E5A">USB 口</text>
+
+        <rect x="170" y="90" width="160" height="85" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/>
+        <text x="250" y="115" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">USB 转 485</text>
+        <text x="250" y="136" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">CH340C</text>
+        <text x="322" y="152" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="500" fill="#0F6E56">A</text>
+        <text x="322" y="182" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="500" fill="#0F6E56">B</text>
+
+        <rect x="400" y="85" width="180" height="225" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.6"/>
+        <text x="490" y="108" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="500" fill="#085041">SP3485 模块</text>
+        <text x="490" y="127" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#0F6E56">一定要选 3.3V 版</text>
+
+        <text x="410" y="152" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" fill="#0F6E56">A</text>
+        <text x="410" y="182" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" fill="#0F6E56">B</text>
+
+        <text x="572" y="130" text-anchor="end" dominant-baseline="central" font-size="12" fill="#2C2C2A">DI</text>
+        <text x="572" y="160" text-anchor="end" dominant-baseline="central" font-size="12" fill="#2C2C2A">RO</text>
+        <text x="572" y="190" text-anchor="end" dominant-baseline="central" font-size="12" fill="#2C2C2A">RSE</text>
+        <text x="572" y="220" text-anchor="end" dominant-baseline="central" font-size="12" fill="#2C2C2A">UCC</text>
+        <text x="572" y="250" text-anchor="end" dominant-baseline="central" font-size="12" fill="#2C2C2A">GND</text>
+
+        <rect x="690" y="85" width="300" height="540" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/>
+        <text x="840" y="112" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">STM32F103C8T6</text>
+        <text x="840" y="133" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">USART1 + GPIO</text>
+
+        <text x="704" y="130" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PA9</text>
+        <text x="752" y="130" dominant-baseline="central" font-size="11" fill="#5F5E5A">USART1_TX</text>
+        <text x="704" y="160" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PA10</text>
+        <text x="752" y="160" dominant-baseline="central" font-size="11" fill="#5F5E5A">USART1_RX</text>
+        <text x="704" y="190" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PB0</text>
+        <text x="752" y="190" dominant-baseline="central" font-size="11" fill="#5F5E5A">RS485_DE</text>
+        <text x="704" y="220" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">3.3V</text>
+        <text x="752" y="220" dominant-baseline="central" font-size="11" fill="#5F5E5A">模块供电</text>
+        <text x="704" y="250" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">GND</text>
+        <text x="752" y="250" dominant-baseline="central" font-size="11" fill="#5F5E5A">共地</text>
+
+        <text x="704" y="380" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PA0</text>
+        <text x="752" y="380" dominant-baseline="central" font-size="11" fill="#5F5E5A">ADC1_IN0</text>
+        <text x="704" y="490" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PB12</text>
+        <text x="752" y="490" dominant-baseline="central" font-size="11" fill="#5F5E5A">DI1 输入</text>
+        <text x="704" y="545" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">PB1</text>
+        <text x="752" y="545" dominant-baseline="central" font-size="11" fill="#5F5E5A">DO1 输出</text>
+
+        <text x="704" y="600" dominant-baseline="central" font-size="11" fill="#888780">PA2/PA3 日志（可选）· PA13/PA14 烧录</text>
+
+        <rect x="25" y="330" width="215" height="100" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.6"/>
+        <text x="132" y="356" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">4-20mA 信号源</text>
+        <text x="132" y="378" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#854F0B">没到货就用 10k 电位器</text>
+        <text x="132" y="404" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#854F0B">150Ω 采样电阻 → PA0</text>
+
+        <rect x="25" y="445" width="215" height="85" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/>
+        <text x="132" y="470" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">按键 / DI</text>
+        <text x="132" y="492" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">一端接 PB12（内部上拉）</text>
+        <text x="132" y="512" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">另一端接 GND</text>
+
+        <rect x="420" y="500" width="180" height="110" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.6"/>
+        <text x="510" y="522" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">5V 光耦继电器</text>
+        <text x="510" y="545" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">DC+ → 5V　　DC- → GND</text>
+        <text x="510" y="568" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#185FA5">IN → PB1（跳线拨 LOW）</text>
+        <text x="510" y="591" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#888780">负载接 COM + NO</text>
+
+        <path d="M135 132L166 132" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#mg)"/>
+        <path d="M330 152L396 152" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#mt)"/>
+        <path d="M330 182L396 182" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#mt)"/>
+        <text x="363" y="142" text-anchor="middle" font-size="11" fill="#0F6E56">A 接 A</text>
+        <text x="363" y="198" text-anchor="middle" font-size="11" fill="#0F6E56">B 接 B</text>
+
+        <path d="M580 130L686 130" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+        <path d="M580 160L686 160" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+        <path d="M580 190L686 190" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+        <path d="M580 220L686 220" fill="none" stroke="#BA7517" stroke-width="1.5" marker-end="url(#ma)"/>
+        <path d="M580 250L686 250" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#mg)"/>
+
+        <path d="M240 380L686 380" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+        <path d="M240 490L686 490" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+        <path d="M600 545L686 545" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#mb)"/>
+      </g>
+    </svg>
+
+    <p style="margin:8px 4px 6px;font-size:12.5px;color:#5F5E5A;">
+      灰色是 USB 与地线，绿色是 RS485 差分，蓝色是 TTL 与 GPIO，琥珀色是电源。虚线框内的说明用文字代替连线，避免图面交叉。
+    </p>
+  </div>
+
+  <div class="warn">
+    <strong>三句话记住全部接线：</strong>SP3485 用 <strong>3.3V</strong>，继电器用 <strong>5V</strong>；<strong>A 接 A、B 接 B</strong>；<strong>所有 GND 连在一起</strong>。
+  </div>
+
+  <h2>1. RS485 链路（核心，先接这一段）</h2>
+  <table>
+    <tr><th style="width:150px">STM32</th><th style="width:120px">SP3485</th><th>说明</th></tr>
+    <tr><td><code>PA9</code></td><td><code>DI</code></td><td>单片机发 → 模块转差分。DI 是 Driver <b>Input</b>，收单片机的数据</td></tr>
+    <tr><td><code>PA10</code></td><td><code>RO</code></td><td>模块收 → 单片机收。RO 是 Receiver <b>Output</b>，送给单片机</td></tr>
+    <tr><td><code>PB0</code></td><td><code>RSE</code></td><td>高 = 发送，低 = 接收。上电默认低</td></tr>
+    <tr><td><code>3.3V</code></td><td><code>UCC</code></td><td class="bad">必须 3.3V，接 5V 会烧或电平不匹配</td></tr>
+    <tr><td><code>GND</code></td><td><code>GND</code></td><td>共地，缺这根线会时好时坏</td></tr>
+  </table>
+
+  <table>
+    <tr><th style="width:150px">SP3485</th><th style="width:150px">USB 转 485</th><th>说明</th></tr>
+    <tr><td><code>A</code></td><td><code>A</code></td><td rowspan="2">接反完全收不到，现象是 Modbus Poll 一直 Timeout</td></tr>
+    <tr><td><code>B</code></td><td><code>B</code></td></tr>
+  </table>
+
+  <div class="warn">
+    <strong>DI/RO 最常接错。</strong>很多人接成 <code>PA9 → RO</code>、<code>PA10 → DI</code>，结果一个字节都收不到。记法：<b>DI 进（单片机→总线），RO 出（总线→单片机）</b>。
+  </div>
+
+  <h2>2. 采集与 IO</h2>
+  <table>
+    <tr><th style="width:150px">STM32</th><th style="width:190px">外部</th><th>说明</th></tr>
+    <tr><td><code>PA0</code></td><td>150Ω 上端</td><td>150Ω 下端接 GND；信号源 I+ 经电阻到 PA0，I- 接 GND</td></tr>
+    <tr><td><code>PA0</code></td><td>电位器中间抽头</td><td>信号源没到时的替代：两端接 3.3V / GND，先只看 ADC 原始值跟不跟着变</td></tr>
+    <tr><td><code>PB12</code></td><td>按键一端</td><td>另一端接 GND。PB12 配内部上拉，按下读到低</td></tr>
+    <tr><td><code>PB1</code></td><td>继电器 <code>IN</code></td><td>低电平吸合。继电器 <code>DC+</code> 接 5V、<code>DC-</code> 接 GND</td></tr>
+  </table>
+
+  <p style="font-size:13px;color:#5F5E5A;margin:10px 0;">
+    没有按键时，一根杜邦线插 PB12，另一头碰 GND，碰一下就是「按下」。没有继电器时，PB1 接 LED + 220Ω 到 3.3V（低电平点亮），代码不用改。
+  </p>
+
+  <h2>3. 烧录（两条路，任选）</h2>
+  <table>
+    <tr><th style="width:150px">方式</th><th style="width:190px">接线</th><th>说明</th></tr>
+    <tr><td>ST-Link（推荐）</td><td><code>SWDIO→PA13</code><br><code>SWCLK→PA14</code><br><code>GND→GND</code></td><td>3.3V 不接（板子已 USB 供电）。Keil 里选 SW 模式，能识别芯片即可</td></tr>
+    <tr><td>USB 转 TTL 串口 ISP</td><td><code>TXD→PA10</code><br><code>RXD→PA9</code><br><code>GND→GND</code></td><td>先拔掉 SP3485（共用 PA9/PA10）；BOOT0 拨 1 再复位；下完拨回 0</td></tr>
+  </table>
+
+  <h2>4. 上电前检查（按顺序量，别跳步）</h2>
+  <table>
+    <tr><th style="width:50px">#</th><th style="width:250px">操作</th><th style="width:170px">正常值</th><th>异常怎么办</th></tr>
+    <tr><td>1</td><td>断电，通断档量 3.3V–GND</td><td class="ok">不导通（&gt;1kΩ）</td><td class="bad">导通说明短路，先查线</td></tr>
+    <tr><td>2</td><td>上电，量 3.3V–GND</td><td class="ok">3.2 ~ 3.4V</td><td>偏低查 USB 线 / AMS1117</td></tr>
+    <tr><td>3</td><td>量 5V–GND</td><td class="ok">4.8 ~ 5.2V</td><td>无 5V 查 USB 供电</td></tr>
+    <tr><td>4</td><td>量 SP3485 的 UCC–GND</td><td class="ok">3.3V</td><td>0V 说明电源线没接上</td></tr>
+    <tr><td>5</td><td>量 PB0–GND</td><td class="ok">0V（接收态）</td><td class="bad">3.3V 说明程序没跑或引脚配错</td></tr>
+    <tr><td>6</td><td>量 PB1–GND</td><td class="ok">3.3V（断开）</td><td class="bad">0V 说明上电就吸合，查初始化</td></tr>
+    <tr><td>7</td><td>量 PA0–GND</td><td class="ok">0.6 ~ 3.0V</td><td>0V 查采样电阻 / 信号源</td></tr>
+  </table>
+  <p style="font-size:13px;color:#5F5E5A;">七步全过再插 USB 转 485，开 Modbus Poll。</p>
+
+  <h2>5. 五个最常见的接线错误</h2>
+  <ol>
+    <li><b>A/B 接反</b> — 现象：Modbus Poll 一直 Timeout。第一件事就是把这两根对调再试。</li>
+    <li><b>没共地</b> — 现象：时好时坏、CRC 偶发报错。USB 转 485 的 GND 一定要和板子连。</li>
+    <li><b>SP3485 接了 5V</b> — 现象：模块发热、通信异常。必须 3.3V。</li>
+    <li><b>继电器接 3.3V</b> — 现象：吸合无力或不吸合。必须 5V。</li>
+    <li><b>杜邦线插偏一格</b> — 现象：某个功能完全没反应。拔下来对着丝印重新数一遍。</li>
+  </ol>
+
+  <div class="foot">
+    配套文档：<code>docs/接线图.md</code>（文字版）· <code>README.md</code>（CubeMX 配置与烧录）· <code>docs/验收与调试.md</code>（TC01–TC10 验收表）
+  </div>
+
+</div>
+</body>
+</html>
