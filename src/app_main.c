@@ -7,7 +7,7 @@
 #include <stdarg.h>
 
 /* ================= 可配置项 ================= */
-#define APP_LOG_ENABLE      1       /* 没有第二个串口时改成 0 */
+#define APP_LOG_ENABLE      0       /* 工程没配 USART2，关掉调试日志（否则 huart2 未定义） */
 #define SAMPLE_RES_OHM      150     /* 4-20mA 采样电阻，单位 Ω */
 #define ADC_REF_MV          3300    /* ADC 参考电压 mV */
 #define ADC_FULL_SCALE      4095    /* 12 位 ADC */
@@ -36,6 +36,8 @@ static uint16_t ua_to_value(uint16_t ua);
 static void     ai_sample(void);
 static void     di_scan(void);
 static void     do_set(uint8_t on);
+static void     do_apply(uint8_t on);     /* 统一设置DO：引脚 + reg3 同步 */
+static void     temp_control(void);       /* 本地超温闭环控制 */
 
 /* ================= 初始化 ================= */
 void App_Init(void)
@@ -49,6 +51,12 @@ void App_Init(void)
     di_last = 0;
     di_stable = 0;
     di_cnt = 0;
+
+    /* 温控闭环默认值：手动模式，阈值 80.0℃ */
+    MB_SetReg(REG_TEMP_SIM,   0);
+    MB_SetReg(REG_TEMP_LIMIT, 800);
+    MB_SetReg(REG_TEMP_ALARM, 0);
+    MB_SetReg(REG_TEMP_MODE,  0);
 
     last_sample_tick = HAL_GetTick();
     last_log_tick    = HAL_GetTick();
@@ -184,12 +192,57 @@ static void do_set(uint8_t on)
                       on ? GPIO_PIN_RESET : GPIO_PIN_SET);
 }
 
+/* 统一设置 DO：引脚 + 寄存器同步，保证主站读 reg3 与实际一致 */
+static void do_apply(uint8_t on)
+{
+    do_set(on);
+    MB_SetReg(REG_DO_STATUS, on ? 1 : 0);
+}
+
+/*
+ * 本地超温闭环控制（不依赖主站发 DO 命令）：
+ *   自动模式(reg9=1)：温度(reg6) > 阈值(reg7) → 风扇吸合 + 报警(reg8=1)
+ *                     温度回落到阈值以下 → 风扇断开 + 报警清除
+ *   手动模式(reg9=0)：不干预 DO，由主站 06 写 reg3 直接控制
+ */
+static void temp_control(void)
+{
+    uint16_t temp  = MB_GetReg(REG_TEMP_SIM);
+    uint16_t limit = MB_GetReg(REG_TEMP_LIMIT);
+    uint8_t  mode  = (uint8_t)MB_GetReg(REG_TEMP_MODE);
+
+    if (!mode) return;              /* 手动模式不干预 */
+
+    if (temp > limit)
+    {
+        MB_SetReg(REG_TEMP_ALARM, 1);
+        do_apply(1);                /* 超温 → 风扇开 */
+    }
+    else
+    {
+        MB_SetReg(REG_TEMP_ALARM, 0);
+        do_apply(0);                /* 正常 → 风扇关 */
+    }
+}
+
 /* ================= 重写 Modbus 写寄存器回调 ================= */
 void MB_OnWriteReg(uint16_t addr, uint16_t val)
 {
     if (addr == REG_DO_STATUS)
     {
-        do_set((val & 0x0001) ? 1 : 0);
+        do_set((val & 0x0001) ? 1 : 0);   /* 手动模式直接控；寄存器值由 06 已写入 */
+    }
+    /* 模式切换处理 */
+    if (addr == REG_TEMP_MODE)
+    {
+        if (val == 1)
+        {
+            temp_control();              /* 进自动：立即执行一次 */
+        }
+        else
+        {
+            MB_SetReg(REG_TEMP_ALARM, 0); /* 退手动：清报警，避免卡在旧状态 */
+        }
     }
 }
 
@@ -212,4 +265,45 @@ static void log_printf(const char *fmt, ...)
 #else
     (void)fmt;
 #endif
+}
+
+/* ================= FreeRTOS 任务入口 =================
+ * 这三个函数把原来 App_Loop 里的四件事拆开，
+ * 由 main.c 里的三个任务按各自周期调用。
+ * 内部计时仍用 HAL_GetTick，保持和裸机版一致的节拍。
+ */
+void App_ModbusTask(void)
+{
+    MB_Poll();    /* 协议优先：有完整帧就解析并响应 */
+}
+
+void App_SampleTask(void)
+{
+    uint32_t now = HAL_GetTick();
+
+    /* DI 每 5ms 扫一次 */
+    if ((now - last_di_tick) >= 5)
+    {
+        last_di_tick = now;
+        di_scan();
+    }
+
+    /* AI 每 100ms 采一次 */
+    if ((now - last_sample_tick) >= 100)
+    {
+        last_sample_tick = now;
+        ai_sample();
+    }
+
+    /* 本地温控闭环，每 10ms 判断一次（任务周期就是 10ms） */
+    temp_control();
+}
+
+void App_LogTask(void)
+{
+    log_printf("[LOG] AI=%u raw=%u DI=%u DO=%u\r\n",
+               MB_GetReg(REG_AI_VALUE),
+               MB_GetReg(REG_AI_RAW),
+               MB_GetReg(REG_DI_STATUS),
+               MB_GetReg(REG_DO_STATUS));
 }

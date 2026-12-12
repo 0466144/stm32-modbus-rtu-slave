@@ -220,9 +220,10 @@ static void MB_Handle06(const uint8_t *buf, uint16_t len)
         return;
     }
 
-    /* 只允许写 DO / 保留区，AI 和 DI 是只读的，防止主机乱写 */
+    /* 只允许写 DO / 温控输入/阈值/模式；AI、DI、设备信息、报警状态只读 */
     if (reg == REG_AI_VALUE || reg == REG_AI_RAW || reg == REG_DI_STATUS
-        || reg == REG_DEVICE_ID || reg == REG_FW_VERSION)
+        || reg == REG_DEVICE_ID || reg == REG_FW_VERSION
+        || reg == REG_TEMP_ALARM)
     {
         if (addr != 0x00)
         {

@@ -24,10 +24,10 @@
 #define REG_DO_STATUS        3   /* DO 状态，bit0 = DO1 */
 #define REG_DEVICE_ID        4   /* 设备型号，固定值 */
 #define REG_FW_VERSION       5   /* 固件版本，如 0x0100 = v1.0 */
-#define REG_RESERVED6        6
-#define REG_RESERVED7        7
-#define REG_RESERVED8        8
-#define REG_RESERVED9        9
+#define REG_TEMP_SIM         6   /* 模拟温度输入 0~1000 = 0.0~100.0℃（可写） */
+#define REG_TEMP_LIMIT       7   /* 超温阈值，默认 800 = 80.0℃（可写） */
+#define REG_TEMP_ALARM       8   /* 报警状态：1=超温（只读展示） */
+#define REG_TEMP_MODE        9   /* 0=手动DO，1=自动温控（可写） */
 
 /* ---------------- 接口 ---------------- */
 void MB_Init(void);
